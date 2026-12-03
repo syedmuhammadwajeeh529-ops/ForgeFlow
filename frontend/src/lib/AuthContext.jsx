@@ -1,5 +1,5 @@
 import React,{createContext,useCallback,useContext,useEffect,useState} from 'react';
-import {apiRequest,base44,getToken,setToken} from '@/api/base44Client';
+import {base44,getToken,setToken} from '@/api/base44Client';
 const AuthContext=createContext(null);
 const NEXUS_API=(import.meta.env.VITE_NEXUS_AUTH_API_URL||'http://localhost:4000').replace(/\/+$/,'');
 async function nexusRequest(path,body) {
