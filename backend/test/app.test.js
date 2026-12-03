@@ -2,6 +2,7 @@ import 'dotenv/config';
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import jwt from 'jsonwebtoken';
 import request from 'supertest';
 
 // CI supplies a real MySQL service. Defaults also allow the API-only tests to run locally.
@@ -59,11 +60,10 @@ test('protected saved-project routes reject requests without a bearer token', as
   assert.equal(response.body.success, false);
 });
 
-test('login validates required credentials before accessing the database', async () => {
+test('legacy login endpoint is retired in favor of Nexus Gate', async () => {
   const response = await request(app).post('/api/auth/login').send({});
-  assert.equal(response.status, 400);
-  assert.equal(response.body.success, false);
-  assert.equal(response.body.message, 'Validation failed. Please check your input.');
+  assert.equal(response.status, 410);
+  assert.match(response.body.message, /managed by Nexus Gate/);
 });
 
 test('CORS rejects an origin that is not on the allowlist', async () => {
@@ -81,23 +81,69 @@ test('public project idea catalogue returns seeded ideas', async () => {
   assert.ok(response.body.data.items.length > 0);
 });
 
-test('registration hashes credentials and returns a usable JWT', async () => {
+test('legacy registration is retired and transition sessions remain usable', async () => {
   const response = await request(app).post('/api/auth/register').send({
     name: 'ForgeFlow Test',
     email,
     password
   });
-  assert.equal(response.status, 201);
-  assert.equal(response.body.success, true);
-  assert.ok(response.body.data.token);
-  assert.equal(response.body.data.user.email, email);
-  assert.equal(response.body.data.user.role, 'user');
-  token = response.body.data.token;
-  userId = response.body.data.user.id;
+  assert.equal(response.status, 410);
+  assert.match(response.body.message, /managed by Nexus Gate/);
 
-  const [rows] = await pool.execute('SELECT password_hash FROM users WHERE id = ?', [userId]);
-  assert.equal(rows.length, 1);
-  assert.notEqual(rows[0].password_hash, password);
+  userId = randomUUID();
+  await pool.execute(
+    'INSERT INTO users (id, name, email, password_hash, role) VALUES (?, ?, ?, ?, ?)',
+    [userId, 'ForgeFlow Test', email, 'legacy-fixture-hash', 'user']
+  );
+  token = jwt.sign({ userId }, process.env.JWT_SECRET, {
+    issuer: 'forgeflow-api',
+    expiresIn: '1h'
+  });
+  const profile = await request(app)
+    .get('/api/auth/me')
+    .set('Authorization', `Bearer ${token}`);
+  assert.equal(profile.status, 200);
+  assert.equal(profile.body.data.id, userId);
+});
+
+test('verified Nexus Gate email links to the existing ForgeFlow user without replacing it', async () => {
+  const linkedId = randomUUID();
+  const linkedEmail = `nexus-link-${randomUUID()}@example.test`;
+  const nexusId = '987654321123';
+  await pool.execute(
+    'INSERT INTO users (id, name, email, password_hash, role) VALUES (?, ?, ?, ?, ?)',
+    [linkedId, 'Existing Admin', linkedEmail, 'legacy-fixture-hash', 'admin']
+  );
+  const nexusToken = jwt.sign(
+    { email: linkedEmail, name: 'Nexus Profile', email_verified: true },
+    process.env.JWT_SECRET,
+    { subject: nexusId, issuer: 'https://nexusgate.wajeehcodes.com', audience: 'wajeeh-codes-apps', expiresIn: '1h' }
+  );
+  const response = await request(app)
+    .get('/api/auth/me')
+    .set('Authorization', `Bearer ${nexusToken}`);
+  assert.equal(response.status, 200);
+  assert.equal(response.body.data.id, linkedId);
+  assert.equal(response.body.data.role, 'admin');
+  const [rows] = await pool.execute('SELECT nexus_user_id FROM users WHERE id = ?', [linkedId]);
+  assert.equal(String(rows[0].nexus_user_id), nexusId);
+});
+
+test('an unverified Nexus email cannot claim an existing ForgeFlow account', async () => {
+  const linkedEmail = `unverified-link-${randomUUID()}@example.test`;
+  await pool.execute(
+    'INSERT INTO users (id, name, email, password_hash, role) VALUES (?, ?, ?, ?, ?)',
+    [randomUUID(), 'Protected Existing User', linkedEmail, 'legacy-fixture-hash', 'user']
+  );
+  const nexusToken = jwt.sign(
+    { email: linkedEmail, name: 'Unverified User', email_verified: false },
+    process.env.JWT_SECRET,
+    { subject: '987654321124', issuer: 'https://nexusgate.wajeehcodes.com', audience: 'wajeeh-codes-apps', expiresIn: '1h' }
+  );
+  const response = await request(app)
+    .get('/api/auth/me')
+    .set('Authorization', `Bearer ${nexusToken}`);
+  assert.equal(response.status, 403);
 });
 
 test('regular users cannot create curated catalogue entries', async () => {
@@ -136,11 +182,9 @@ test('authenticated profile endpoint reloads the current user', async () => {
   assert.equal(response.body.data.id, userId);
 });
 
-test('login accepts the registered credentials', async () => {
+test('ForgeFlow does not create a second password identity', async () => {
   const response = await request(app).post('/api/auth/login').send({ email, password });
-  assert.equal(response.status, 200);
-  assert.equal(response.body.success, true);
-  assert.ok(response.body.data.token);
+  assert.equal(response.status, 410);
 });
 
 test('saved projects support create, list, update and delete with owner scoping', async () => {
@@ -266,16 +310,19 @@ test('generated ideas are persisted and scoped to the authenticated user', async
 });
 
 test('a different account cannot read another user’s saved project', async () => {
-  const second = await request(app).post('/api/auth/register').send({
-    name: 'Second Test',
-    email: `other-${randomUUID()}@example.test`,
-    password
+  const secondId = randomUUID();
+  await pool.execute(
+    'INSERT INTO users (id, name, email, password_hash, role) VALUES (?, ?, ?, ?, ?)',
+    [secondId, 'Second Test', `other-${randomUUID()}@example.test`, 'legacy-fixture-hash', 'user']
+  );
+  const secondToken = jwt.sign({ userId: secondId }, process.env.JWT_SECRET, {
+    issuer: 'forgeflow-api',
+    expiresIn: '1h'
   });
-  assert.equal(second.status, 201);
 
   const response = await request(app)
     .get(`/api/saved-projects/${savedProjectId}`)
-    .set('Authorization', `Bearer ${second.body.data.token}`);
+    .set('Authorization', `Bearer ${secondToken}`);
   assert.equal(response.status, 404);
 });
 
