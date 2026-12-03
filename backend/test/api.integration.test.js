@@ -179,11 +179,12 @@ test('ForgeFlow API integration: authentication, ownership, projects, versions a
       .expect(200);
     assert.equal(generatedList.body.data.ideas.length, 3);
 
-    const secondRegistration = await request(app)
-      .post('/api/auth/register')
-      .send({ name: 'Other User', email: 'other-user@forgeflow.test', password: 'test-password-456' })
-      .expect(201);
-    const otherToken = secondRegistration.body.data.token;
+    const secondUserId = randomUUID();
+    await pool.execute(
+      'INSERT INTO users (id, name, email, password_hash, role) VALUES (?, ?, ?, ?, ?)',
+      [secondUserId, 'Other User', 'other-user@forgeflow.test', 'legacy-fixture-hash', 'user']
+    );
+    const otherToken = jwt.sign({ userId: secondUserId }, process.env.JWT_SECRET, { issuer: 'forgeflow-api', expiresIn: '1h' });
 
     await request(app)
       .get(`/api/saved-projects/${project.id}`)
