@@ -58,38 +58,25 @@ test('ForgeFlow API integration: authentication, ownership, projects, versions a
     assert.equal(health.body.success, true);
     assert.equal(health.body.status, 'ok');
 
-    const firstRegistration = await request(app)
-      .post('/api/auth/register')
-      .send({ name: 'Test User', email: 'test-user@forgeflow.test', password: 'test-password-123' })
-      .expect(201);
-    const token = firstRegistration.body.data.token;
-    const userId = firstRegistration.body.data.user.id;
-    assert.ok(token);
-    assert.ok(userId);
+    const userId = randomUUID();
+    await pool.execute(
+      'INSERT INTO users (id, name, email, password_hash, role) VALUES (?, ?, ?, ?, ?)',
+      [userId, 'Test User', 'test-user@forgeflow.test', 'legacy-fixture-hash', 'user']
+    );
+    const authenticatedToken = jwt.sign({ userId }, process.env.JWT_SECRET, { issuer: 'forgeflow-api', expiresIn: '1h' });
 
-    await request(app)
-      .post('/api/auth/register')
-      .send({ name: 'Duplicate User', email: 'test-user@forgeflow.test', password: 'test-password-123' })
-      .expect(409);
-
-    await request(app)
-      .post('/api/auth/login')
-      .send({ email: 'test-user@forgeflow.test', password: 'incorrect-password' })
-      .expect(401);
-
-    const login = await request(app)
-      .post('/api/auth/login')
-      .send({ email: 'test-user@forgeflow.test', password: 'test-password-123' })
-      .expect(200);
-    const authenticatedToken = login.body.data.token;
+    await request(app).post('/api/auth/register').send({ name: 'Blocked User', email: 'blocked@forgeflow.test', password: 'test-password-123' }).expect(410);
+    await request(app).post('/api/auth/login').send({ email: 'test-user@forgeflow.test', password: 'test-password-123' }).expect(410);
 
     const currentUser = await request(app)
       .get('/api/auth/me')
-      .set('Authorization', `Bearer ${authenticatedToken}`)
+      .set('Authorization', 'Bearer ' + authenticatedToken)
       .expect(200);
     assert.equal(currentUser.body.data.email, 'test-user@forgeflow.test');
 
     await request(app).get('/api/auth/me').expect(401);
+
+
 
     await request(app)
       .post('/api/saved-projects')
