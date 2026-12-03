@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import {Link,useNavigate} from 'react-router-dom';
 import {Code2,Loader2,LogIn,UserPlus} from 'lucide-react';
 import {useAuth} from '@/lib/AuthContext';
@@ -12,7 +12,7 @@ export default function Login(){
  const navigate=useNavigate();
  const googleButton=useRef(null);
  const [mode,setMode]=useState('login'),[name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const finish=()=>{const target=new URLSearchParams(window.location.search).get('returnTo');let destination='/';try{const parsed=new URL(target||'/',window.location.origin);if(parsed.origin===window.location.origin)destination=parsed.pathname+parsed.search+parsed.hash;}catch{}navigate(destination);};
+ const finish=useCallback(()=>{const target=new URLSearchParams(window.location.search).get('returnTo');let destination='/';try{const parsed=new URL(target||'/',window.location.origin);if(parsed.origin===window.location.origin)destination=parsed.pathname+parsed.search+parsed.hash;}catch{}navigate(destination);},[navigate]);
  useEffect(()=>{
   const clientId=import.meta.env.VITE_GOOGLE_CLIENT_ID;if(!clientId)return;
   const render=()=>{if(!window.google?.accounts?.id||!googleButton.current)return;
@@ -25,7 +25,7 @@ export default function Login(){
   let script=document.getElementById('google-identity-services');
   if(!script){script=document.createElement('script');script.id='google-identity-services';script.src='https://accounts.google.com/gsi/client';script.async=true;script.defer=true;document.head.appendChild(script);}
   script.addEventListener('load',render);return()=>script.removeEventListener('load',render);
- },[signInWithGoogle,navigate]);
+ },[signInWithGoogle,finish]);
  const submit=async e=>{e.preventDefault();setBusy(true);setError('');try{if(mode==='register')await register({name,email,password});else await login({email,password});finish();}catch(err){setError(err.message||'Unable to authenticate.');}finally{setBusy(false);}};
  return <AuthLayout icon={mode==='login'?LogIn:UserPlus} title={mode==='login'?'Welcome back':'Create your account'} subtitle="One Wajeeh Codes account for ForgeFlow and your other apps." footer={<span>{mode==='login'?"New to Wajeeh Codes? ":"Already have an account? "}<button className="font-semibold text-primary hover:underline" onClick={()=>{setMode(mode==='login'?'register':'login');setError('')}}>{mode==='login'?'Create an account':'Sign in'}</button></span>}>
   <div ref={googleButton} className="flex justify-center min-h-10 mb-4"/>
