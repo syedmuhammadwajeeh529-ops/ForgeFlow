@@ -17,6 +17,7 @@ USE forgeflow;
 
 CREATE TABLE IF NOT EXISTS users (
     id CHAR(36) PRIMARY KEY,
+    nexus_user_id BIGINT UNSIGNED NULL UNIQUE,
     name VARCHAR(150) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
