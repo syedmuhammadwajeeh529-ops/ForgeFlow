@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { randomUUID } from 'node:crypto';
+import jwt from 'jsonwebtoken';
 import mysql from 'mysql2/promise';
 import request from 'supertest';
 
