@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { apiRequest, getToken, setToken } from '@/api/base44Client';
+import { apiRequest, getToken, setToken } from '@/api/client';
 import { getCurrentUser, logoutSession, redirectToLogin } from '@/api/auth';
 
 const AuthContext = createContext(null);
