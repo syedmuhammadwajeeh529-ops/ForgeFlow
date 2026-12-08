@@ -12,7 +12,7 @@ USE forgeflow;
 
 -- =========================================================
 -- 1. USERS
--- Replaces Base44's built-in User entity and authentication.
+-- Stores ForgeFlow account identity and authentication credentials.
 -- =========================================================
 
 CREATE TABLE IF NOT EXISTS users (
