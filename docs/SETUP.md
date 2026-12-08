@@ -70,6 +70,6 @@ GROQ_MODEL=openai/gpt-oss-20b
 
 You only need to configure the API key for the provider(s) you intend to use. Keep the default model settings initially. Free-tier availability, quotas, and rate limits are controlled by each provider and can change. See [AI provider setup](AI_PROVIDERS.md) for failover behavior and operational notes.
 
-## Optional Base44 data migration
+## Optional legacy project import
 
-The curated catalogue is included in `backend/database/seed.sql`. The original Base44 app also held 15 saved projects and one project snapshot. After creating your ForgeFlow account, open `backend/database/import_base44_saved_projects.sql`, replace the placeholder email with your ForgeFlow account email, and run the script once against the `forgeflow` database. It assigns the old anonymous records to that account; only run it if those records are yours. The original app had no generated-idea records or feature-history records to import.
+The curated catalogue is included in `backend/database/seed.sql`. The original ForgeFlow app export contains 15 saved projects and one project snapshot. After creating your ForgeFlow account, open `backend/database/import_legacy_saved_projects.sql`, replace the placeholder email with your ForgeFlow account email, and run the script once against the `forgeflow` database. It assigns the old anonymous records to that account; only run it if those records are yours. The original app had no generated-idea records or feature-history records to import.
