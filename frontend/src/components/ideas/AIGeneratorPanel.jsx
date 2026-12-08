@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sparkles, Loader2, BookmarkPlus, RefreshCw } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { generateWithAI } from '@/api/ai';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/use-toast';
 
@@ -24,7 +24,7 @@ export default function AIGeneratorPanel({ onSave }) {
     try {
       const selectedCategory = category === 'any' ? '' : category;
       const selectedDifficulty = difficulty === 'any' ? '' : difficulty;
-      const result = await base44.integrations.Core.InvokeLLM({
+      const result = await generateWithAI({
         prompt: `Generate a unique and creative coding project idea${selectedCategory ? ` in the ${selectedCategory} category` : ''}${selectedDifficulty ? ` for a ${selectedDifficulty} developer` : ''}. Be specific and practical. Return a JSON object.`,
         response_json_schema: {
           type: 'object',
