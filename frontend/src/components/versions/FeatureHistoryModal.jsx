@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { generateWithAI } from '@/api/ai';
 import { entities } from '@/api/entities';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -78,7 +78,7 @@ export default function FeatureHistoryModal({ project, open, onClose }) {
 
   const generateVersionDetails = async (features, existingStack = selected?.tech_stack) => {
     const cleanFeatures = features.map((item) => item.replace(/^✓ /, '').trim()).filter(Boolean);
-    const result = await base44.integrations.Core.InvokeLLM({
+    const result = await generateWithAI({
       prompt: `Update the project description and technology stack for this exact version.
 Write a polished, specific description of 1–2 sentences (about 30–55 words) explaining what the product does and how its listed features work together. Describe only capabilities represented by the features. Do not mention planned or missing capabilities, and do not simply repeat the feature list.
 Then calculate the minimum technology stack required by these features. Keep shared frameworks, runtimes, databases, and libraries only when at least one feature needs them. Remove unnecessary technologies and do not add speculative tools.

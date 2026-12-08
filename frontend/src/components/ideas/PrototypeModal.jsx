@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { MousePointerClick, AlertCircle, RotateCcw } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { generateWithAI } from '@/api/ai';
 import PreviewFrame from './PreviewFrame';
 
 const cache = {};
@@ -29,7 +29,7 @@ export default function PrototypeModal({ idea, open, onClose }) {
     setError(null);
     setData(null);
     try {
-      const result = await base44.integrations.Core.InvokeLLM({
+      const result = await generateWithAI({
         prompt: `Build a realistic, INTERACTIVE prototype of this project idea that a user can click around and try for a minute.
 
 Title: ${idea.title}

@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { base44 } from '@/api/base44Client';
+import { generateWithAI } from '@/api/ai';
 import { entities } from '@/api/entities';
 import { redirectToLogin } from '@/api/auth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -180,7 +180,7 @@ export default function Explore() {
     ].join('\n\n');
     setAiGenerating(true);
     try {
-    const result = await base44.integrations.Core.InvokeLLM({
+    const result = await generateWithAI({
       prompt: generationPrompt,
       response_json_schema: {
         type: 'object',
