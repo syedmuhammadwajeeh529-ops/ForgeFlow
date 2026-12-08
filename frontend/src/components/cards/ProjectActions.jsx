@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { redirectToLogin } from '@/api/auth';
 import { useAuth } from '@/lib/AuthContext';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,7 +20,7 @@ export default function ProjectActions({ idea, project = null }) {
 
   const withAccount = (action) => () => {
     if (!isAuthenticated) {
-      base44.auth.redirectToLogin(window.location.href);
+      redirectToLogin(window.location.href);
       return;
     }
     action();
