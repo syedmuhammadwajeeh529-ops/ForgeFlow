@@ -1,4 +1,4 @@
-import { apiRequest } from '@/api/base44Client';
+import { apiRequest } from '@/api/client';
 
 const entityRoutes = {
   ProjectIdea: '/project-ideas',
