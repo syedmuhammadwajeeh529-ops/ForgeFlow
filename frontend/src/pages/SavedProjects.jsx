@@ -1,11 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { redirectToLogin } from '@/api/auth';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Loader2, LogIn } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/lib/AuthContext';
 import SavedProjectCard from '@/components/projects/SavedProjectCard';
+import { base44 } from '@/api/base44Client';
 
 export default function SavedProjects() {
   const navigate = useNavigate();
@@ -40,7 +41,7 @@ export default function SavedProjects() {
         </p>
         <Button
           className="gap-2 bg-primary hover:bg-primary/90"
-          onClick={() => base44.auth.redirectToLogin(window.location.href)}
+          onClick={() => redirectToLogin(window.location.href)}
         >
           <LogIn className="w-4 h-4" /> Create an account / Sign in
         </Button>

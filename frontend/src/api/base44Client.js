@@ -133,19 +133,6 @@ export const base44 = {
   entities: Object.fromEntries(
     Object.keys(entityRoutes).map((name) => [name, entity(name)])
   ),
-  auth: {
-    me: async () => apiRequest('/auth/me'),
-    logout: async () => {
-      try {
-        await apiRequest('/auth/logout', { method: 'POST' });
-      } finally {
-        setToken(null);
-      }
-    },
-    redirectToLogin(returnUrl = window.location.href) {
-      window.location.href = `/login?returnTo=${encodeURIComponent(returnUrl)}`;
-    },
-  },
   integrations: {
     Core: {
       InvokeLLM: async ({ prompt, response_json_schema, add_context_from_internet = false }) =>
