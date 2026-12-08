@@ -6,7 +6,7 @@ import { Loader2, LogIn } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/lib/AuthContext';
 import SavedProjectCard from '@/components/projects/SavedProjectCard';
-import { base44 } from '@/api/base44Client';
+import { entities } from '@/api/entities';
 
 export default function SavedProjects() {
   const navigate = useNavigate();
@@ -16,12 +16,12 @@ export default function SavedProjects() {
 
   const { data: projects = [], isLoading } = useQuery({
     queryKey: ['saved-projects', user?.id],
-    queryFn: () => base44.entities.SavedProject.list('-updated_date', 50),
+    queryFn: () => entities.SavedProject.list('-updated_date', 50),
     enabled: isAuthenticated,
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.SavedProject.delete(id),
+    mutationFn: (id) => entities.SavedProject.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['saved-projects'] });
       toast({ title: 'Project removed' });
