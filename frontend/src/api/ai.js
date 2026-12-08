@@ -1,4 +1,4 @@
-import { apiRequest } from '@/api/base44Client';
+import { apiRequest } from '@/api/client';
 
 export function generateWithAI({
   prompt,
