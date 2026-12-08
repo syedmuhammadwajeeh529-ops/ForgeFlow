@@ -1,5 +1,5 @@
 -- Optional one-time migration of the 15 SavedProject records and one ProjectVersion
--- from the original Base44 ForgeFlow app. Register first, then replace the email.
+-- from the original ForgeFlow app export. Register first, then replace the email.
 -- All legacy anonymous records are assigned to this account. Only run if yours.
 USE forgeflow;
 SET @forgeflow_import_email = 'REPLACE_WITH_YOUR_FORGEFLOW_EMAIL';
