@@ -1,4 +1,4 @@
-import { apiRequest, setToken } from '@/api/base44Client';
+import { apiRequest, setToken } from '@/api/client';
 
 export function getCurrentUser() {
   return apiRequest('/auth/me');
