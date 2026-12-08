@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { entities } from '@/api/entities';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -19,13 +19,13 @@ export default function ProjectVersionsModal({ project, open, onClose }) {
 
   const { data: versions = [], isLoading } = useQuery({
     queryKey: versionsKey,
-    queryFn: () => base44.entities.ProjectVersion.filter({ project_id: projectId }, '-created_date', 50),
+    queryFn: () => entities.ProjectVersion.filter({ project_id: projectId }, '-created_date', 50),
     enabled: !!projectId && open,
   });
 
   const { data: featureVersions = [] } = useQuery({
     queryKey: ['feature-versions', projectId],
-    queryFn: () => base44.entities.FeatureVersion.filter({ project_id: projectId }, '-created_date', 1),
+    queryFn: () => entities.FeatureVersion.filter({ project_id: projectId }, '-created_date', 1),
     enabled: !!projectId && open,
   });
 
@@ -34,7 +34,7 @@ export default function ProjectVersionsModal({ project, open, onClose }) {
   const latestTechStack = Array.isArray(featureVersions[0]?.tech_stack) ? featureVersions[0].tech_stack : (Array.isArray(project?.tech_stack) ? project.tech_stack : []);
 
   const createMutation = useMutation({
-    mutationFn: (data) => base44.entities.ProjectVersion.create(data),
+    mutationFn: (data) => entities.ProjectVersion.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: versionsKey });
       queryClient.invalidateQueries({ queryKey: ['saved-projects'] });
@@ -44,7 +44,7 @@ export default function ProjectVersionsModal({ project, open, onClose }) {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.ProjectVersion.delete(id),
+    mutationFn: (id) => entities.ProjectVersion.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: versionsKey });
       toast({ title: 'Version deleted' });
@@ -53,9 +53,9 @@ export default function ProjectVersionsModal({ project, open, onClose }) {
 
   const switchMutation = useMutation({
     mutationFn: async (version) => {
-      const restoredProject = await base44.entities.ProjectVersion.switch(projectId, version.id);
+      const restoredProject = await entities.ProjectVersion.switch(projectId, version.id);
       if (version.features) {
-        await base44.entities.FeatureVersion.create({
+        await entities.FeatureVersion.create({
           project_id: projectId,
           label: version.label,
           features: version.features,
