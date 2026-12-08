@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { redirectToLogin } from '@/api/auth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/components/ui/use-toast';
 import IdeaCard from '@/components/ideas/IdeaCard';
@@ -269,7 +270,7 @@ export default function Explore() {
 
   const handleSaveAndReturn = async (idea) => {
     if (!isAuthenticated) {
-      base44.auth.redirectToLogin(window.location.href);
+      redirectToLogin(window.location.href);
       return null;
     }
     return await saveProjectMutation.mutateAsync(idea);
