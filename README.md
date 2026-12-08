@@ -1,6 +1,6 @@
 # ForgeFlow
 
-ForgeFlow is a project discovery and planning platform migrated from its original Base44 implementation to an independently hosted React frontend and Express/MySQL API.
+ForgeFlow is an independently hosted project discovery and planning platform with a React frontend and Express/MySQL API.
 
 ## Stack
 - Frontend: React 18, Vite, React Router, TanStack Query, Tailwind CSS
