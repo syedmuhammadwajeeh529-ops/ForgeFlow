@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
+import { entities } from '@/api/entities';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -26,7 +27,7 @@ export default function FeatureHistoryModal({ project, open, onClose }) {
 
   const { data: versions = [], isLoading } = useQuery({
     queryKey,
-    queryFn: () => base44.entities.FeatureVersion.filter({ project_id: projectId }, 'created_date', 50),
+    queryFn: () => entities.FeatureVersion.filter({ project_id: projectId }, 'created_date', 50),
     enabled: !!projectId && open,
   });
 
@@ -39,7 +40,7 @@ export default function FeatureHistoryModal({ project, open, onClose }) {
   };
 
   const createMutation = useMutation({
-    mutationFn: (data) => base44.entities.FeatureVersion.create(data),
+    mutationFn: (data) => entities.FeatureVersion.create(data),
     onSuccess: () => {
       invalidate();
       setEditing(false);
@@ -48,7 +49,7 @@ export default function FeatureHistoryModal({ project, open, onClose }) {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.FeatureVersion.update(id, data),
+    mutationFn: ({ id, data }) => entities.FeatureVersion.update(id, data),
     onSuccess: () => {
       invalidate();
       setEditing(false);
@@ -57,7 +58,7 @@ export default function FeatureHistoryModal({ project, open, onClose }) {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.FeatureVersion.delete(id),
+    mutationFn: (id) => entities.FeatureVersion.delete(id),
     onSuccess: () => {
       invalidate();
       setEditing(false);

@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { entities } from '@/api/entities';
 import { redirectToLogin } from '@/api/auth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/components/ui/use-toast';
@@ -91,19 +92,19 @@ export default function Explore() {
 
   const { data: ideas = [], isLoading } = useQuery({
     queryKey: ['project-ideas'],
-    queryFn: () => base44.entities.ProjectIdea.list('-created_date', 100),
+    queryFn: () => entities.ProjectIdea.list('-created_date', 100),
     enabled: true,
   });
 
   const { data: savedProjects = [] } = useQuery({
     queryKey: ['saved-projects', user?.id],
-    queryFn: () => base44.entities.SavedProject.list('-updated_date', 100),
+    queryFn: () => entities.SavedProject.list('-updated_date', 100),
     enabled: isAuthenticated,
   });
 
   const saveProjectMutation = useMutation({
     mutationFn: async (idea) => {
-      const saved = await base44.entities.SavedProject.create({
+      const saved = await entities.SavedProject.create({
         idea_id: idea.id || 'ai-generated',
         title: idea.title,
         description: idea.description,
@@ -213,7 +214,7 @@ export default function Explore() {
       is_curated: false,
     }));
     if (isAuthenticated) {
-      const created = await base44.entities.GeneratedIdea.bulkCreate(
+      const created = await entities.GeneratedIdea.bulkCreate(
         ideas.map((idea) => ({
           title: idea.title,
           description: idea.description,

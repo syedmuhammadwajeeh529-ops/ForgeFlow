@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { entities } from '@/api/entities';
 import { splitFeatures, defaultFeatures } from '@/lib/projectStyles';
 
 export default function FeatureBullets({ projectId, category }) {
   const { data: versions = [] } = useQuery({
     queryKey: ['feature-versions', projectId],
-    queryFn: () => base44.entities.FeatureVersion.filter({ project_id: projectId }, '-created_date', 1),
+    queryFn: () => entities.FeatureVersion.filter({ project_id: projectId }, '-created_date', 1),
     enabled: !!projectId,
   });
 
