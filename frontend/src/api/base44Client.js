@@ -39,15 +39,3 @@ export async function apiRequest(path, options = {}) {
 
   return payload?.data ?? payload;
 }
-
-export const base44 = {
-  integrations: {
-    Core: {
-      InvokeLLM: async ({ prompt, response_json_schema, add_context_from_internet = false }) =>
-        apiRequest('/ai/generate', {
-          method: 'POST',
-          body: { prompt, response_json_schema, add_context_from_internet },
-        }),
-    },
-  },
-};
